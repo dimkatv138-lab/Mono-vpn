@@ -1,0 +1,68 @@
+name: MONO AI builds
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mono-ai/**'
+      - '.github/workflows/mono-ai-build.yml'
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        working-directory: mono-ai
+        run: flutter pub get
+      - name: Build Web
+        working-directory: mono-ai
+        run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mono-ai-web
+          path: mono-ai/build/web/
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        working-directory: mono-ai
+        run: flutter pub get
+      - name: Build APK
+        working-directory: mono-ai
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mono-ai-android-apk
+          path: mono-ai/build/app/outputs/flutter-apk/app-release.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+      - name: Install dependencies
+        working-directory: mono-ai
+        run: flutter pub get
+      - name: Build Windows
+        working-directory: mono-ai
+        run: flutter build windows --release
+      - name: Package Windows
+        shell: pwsh
+        run: Compress-Archive -Path mono-ai/build/windows/x64/runner/Release/* -DestinationPath mono-ai-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mono-ai-windows
+          path: mono-ai-windows.zip
