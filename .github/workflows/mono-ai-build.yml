@@ -39,6 +39,20 @@ jobs:
       - name: Generate Android platform files
         working-directory: mono-ai
         run: flutter create . --platforms=android
+      - name: Install Android API 36
+        run: sdkmanager "platforms;android-36"
+      - name: Set Android compile SDK
+        working-directory: mono-ai
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
+              path = Path(name)
+              if path.exists():
+                  text = path.read_text()
+                  text = text.replace("flutter.compileSdkVersion", "36")
+                  path.write_text(text)
+          PY
       - name: Install dependencies
         working-directory: mono-ai
         run: flutter pub get
