@@ -1,0 +1,100 @@
+name: Build MONO VPN 3.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source project
+        run: unzip -q MONO_VPN_3_0_source.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Android platform files
+        working-directory: mono_vpn_v3
+        run: flutter create --platforms=android --project-name mono_vpn --org com.monovpn .
+      - name: Set Android requirements
+        working-directory: mono_vpn_v3
+        run: python tool/prepare_android.py
+      - name: Install packages
+        working-directory: mono_vpn_v3
+        run: flutter pub get
+      - name: Build APK
+        working-directory: mono_vpn_v3
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mono-vpn-android
+          path: mono_vpn_v3/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  windows:
+    name: Build Windows package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source project
+        shell: pwsh
+        run: Expand-Archive -Path MONO_VPN_3_0_source.zip -DestinationPath .
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Windows platform files
+        working-directory: mono_vpn_v3
+        run: flutter create --platforms=windows --project-name mono_vpn --org com.monovpn .
+      - name: Install packages
+        working-directory: mono_vpn_v3
+        run: flutter pub get
+      - name: Build Windows
+        working-directory: mono_vpn_v3
+        run: flutter build windows --release
+      - name: Package Windows files
+        shell: pwsh
+        run: Compress-Archive -Path mono_vpn_v3/build/windows/x64/runner/Release/* -DestinationPath MONO-VPN-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mono-vpn-windows
+          path: MONO-VPN-Windows.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish download links
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mono-vpn-android
+          path: dist/android
+      - uses: actions/download-artifact@v4
+        with:
+          name: mono-vpn-windows
+          path: dist/windows
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mono-vpn-3.0-build-${{ github.run_number }}
+          name: MONO VPN 3.0 — build ${{ github.run_number }}
+          body: |
+            MONO VPN 3.0 release.
+
+            Android: install the APK on Android 8.0 or newer.
+            Windows: extract the ZIP and run mono_vpn.exe.
+
+            A working WireGuard server configuration (.conf) is required.
+          files: |
+            dist/android/app-release.apk
+            dist/windows/MONO-VPN-Windows.zip
+          fail_on_unmatched_files: true
+          make_latest: true
