@@ -1,0 +1,66 @@
+name: Build MONO VPN
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip MONO_VPN_2_0.zip
+
+      - name: Prepare Android
+        working-directory: MONO_VPN_2_0
+        run: flutter create --platforms=android .
+
+      - name: Install dependencies
+        working-directory: MONO_VPN_2_0
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: MONO_VPN_2_0
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MONO-VPN-APK
+          path: MONO_VPN_2_0/build/app/outputs/flutter-apk/app-release.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: Expand-Archive MONO_VPN_2_0.zip
+
+      - name: Prepare Windows
+        working-directory: MONO_VPN_2_0
+        run: flutter create --platforms=windows .
+
+      - name: Install dependencies
+        working-directory: MONO_VPN_2_0
+        run: flutter pub get
+
+      - name: Build Windows
+        working-directory: MONO_VPN_2_0
+        run: flutter build windows --release
+
+      - name: Package Windows
+        run: Compress-Archive -Path MONO_VPN_2_0/build/windows/x64/runner/Release/* -DestinationPath MONO-VPN-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MONO-VPN-Windows
+          path: MONO-VPN-Windows.zip
