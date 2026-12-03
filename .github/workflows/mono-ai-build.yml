@@ -15,6 +15,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate Web platform files
+        working-directory: mono-ai
+        run: flutter create . --platforms=web
       - name: Install dependencies
         working-directory: mono-ai
         run: flutter pub get
@@ -33,6 +36,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate Android platform files
+        working-directory: mono-ai
+        run: flutter create . --platforms=android
       - name: Install dependencies
         working-directory: mono-ai
         run: flutter pub get
@@ -53,6 +59,9 @@ jobs:
           channel: stable
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
+      - name: Generate Windows platform files
+        working-directory: mono-ai
+        run: flutter create . --platforms=windows
       - name: Install dependencies
         working-directory: mono-ai
         run: flutter pub get
