@@ -48,11 +48,18 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           for name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
               path = Path(name)
               if path.exists():
                   text = path.read_text()
-                  text = text.replace("flutter.compileSdkVersion", "36")
+                  text = re.sub(r"(?m)^([\\t ]*compileSdk(?:Version)?[\\t ]*(?:=[\\t ]*|[\\t ]+)).*$", r"\\g<1>36", text)
+                  path.write_text(text)
+          for name in ("android/build.gradle.kts", "android/build.gradle"):
+              path = Path(name)
+              if path.exists():
+                  text = path.read_text()
+                  text = re.sub(r"(?m)^([\\t ]*compileSdk(?:Version)?[\\t ]*(?:=[\\t ]*|[\\t ]+)).*$", r"\\g<1>36", text)
                   path.write_text(text)
           PY
       - name: Install dependencies
