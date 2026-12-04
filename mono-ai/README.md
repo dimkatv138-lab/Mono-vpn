@@ -11,7 +11,22 @@ Cross-platform Flutter app (Android, Windows and Web) with a FastAPI backend.
 - Flutter interface renders generated image data and shows generated media links.
 - GitHub Actions builds Web, Android APK and Windows ZIP artifacts.
 
-## Backend setup
+## Deploy the backend on Render
+
+A Render Blueprint is included at the repository root in `render.yaml`.
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect the GitHub repository `dimkatv138-lab/Mono-vpn`.
+3. Render reads `render.yaml` and creates the `mono-ai-backend` web service.
+4. In the service environment settings, add a valid `OPENAI_API_KEY`. Keep it private; never put it in Flutter or commit it to GitHub.
+5. Wait for deployment, then open `https://YOUR-SERVICE.onrender.com/health`. A working backend returns JSON with `"ok": true`.
+6. Copy the service URL. Use it as `API_BASE_URL` when building the Flutter app (without a trailing slash).
+
+The Blueprint configures the service root as `mono-ai/backend`, installs `requirements.txt`, starts Uvicorn, and uses `/health` as the health check.
+
+**Important:** Render does not run an Ollama model automatically. The app's “Бесплатная модель” option only works when `OLLAMA_BASE_URL` points to an Ollama server reachable by the backend. The API option requires a valid provider key. The free Render web-service plan may sleep when idle and can have usage limits.
+
+## Backend setup locally
 
 Python 3.11+ is recommended.
 
@@ -37,6 +52,8 @@ Configure environment variables on the backend host (never commit API keys or pu
 | `OLLAMA_BASE_URL` | Reachable Ollama server | `http://127.0.0.1:11434` |
 | `OLLAMA_MODEL` | Ollama model | `llama3.2` |
 | `CORS_ORIGINS` | Comma-separated allowed origins | `*` |
+
+See `mono-ai/backend/.env.example` for the complete environment-variable template.
 
 ### Provider notes
 - Vision and image generation use the configured OpenAI-compatible API. The selected model/account must support image input or image generation respectively.
