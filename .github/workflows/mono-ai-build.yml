@@ -53,13 +53,13 @@ jobs:
               path = Path(name)
               if path.exists():
                   text = path.read_text()
-                  text = re.sub(r"(?m)^([\\t ]*compileSdk(?:Version)?[\\t ]*(?:=[\\t ]*|[\\t ]+)).*$", r"\\g<1>36", text)
+                  text = re.sub(r"(?m)^([\\t ]*compileSdk(?:Version)?[\\t ]*(?:=[\\t ]*|[\\t ]+)).*$", lambda match: match.group(1) + "36", text)
                   path.write_text(text)
           for name in ("android/build.gradle.kts", "android/build.gradle"):
               path = Path(name)
               if path.exists():
                   text = path.read_text()
-                  text = re.sub(r"(?m)^([\\t ]*compileSdk(?:Version)?[\\t ]*(?:=[\\t ]*|[\\t ]+)).*$", r"\\g<1>36", text)
+                  text = re.sub(r"(?m)^([\\t ]*compileSdk(?:Version)?[\\t ]*(?:=[\\t ]*|[\\t ]+)).*$", lambda match: match.group(1) + "36", text)
                   path.write_text(text)
           PY
       - name: Install dependencies
